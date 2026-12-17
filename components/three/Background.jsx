@@ -53,6 +53,23 @@ function Rig({ fx }) {
     const f = fx.current;
     const t = clock.elapsedTime;
 
+    // One-shot: jump the camera straight to its ambient resting pose. enter()
+    // sets this the instant the door is retired, under the opaque whiteout, so
+    // the reveal is never caught mid-zoom-out (the camera had flown through the
+    // door to z=-1.8 / fov 100 and would otherwise ease all the way back over
+    // ~2s, visibly in frame as the white lifts). Parallax refs are zeroed too so
+    // the first real frame does not yank from a stale offset.
+    if (f.snapCam) {
+      f.snapCam = false;
+      px.current = 0;
+      py.current = 0;
+      camera.position.set(0, 0, 8);
+      camera.fov = 60;
+      camera.updateProjectionMatrix();
+      camera.lookAt(0, 0, 0);
+      return;
+    }
+
     // Every easing below is a DURATION, not a number of frames. Before this,
     // the camera reached the door in a fixed 15 frames — a quarter of a second
     // at 60 Hz, a tenth at 144 Hz — so the whole approach through the doorway

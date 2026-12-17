@@ -122,16 +122,24 @@ export default function Chamber() {
     setEntered(true);
     document.body.style.overflow = "";
 
-    // Settle the TWO things the camera can still see once the door is gone — the
-    // warp tunnel (ParticleField blows its stars up to 6x and streams them at
-    // the lens) and the handheld shake — quickly, and all the way down, so they
-    // are finished BEFORE the whiteout below lifts. Easing them over a slow 1.5s
-    // (as this did) meant the white dissolved while the stars were still huge and
-    // rushing: for a beat you saw the warp smeared over the hero, which read as a
-    // flicker/ghost at the end of the intro. 0.45s with a snap to exactly 0 means
-    // the backdrop is the calm ambient void by the time anything is revealed.
+    // Put the whole backdrop into its final RESTING state instantly, while the
+    // whiteout below is fully opaque, so the dissolve reveals a scene that is
+    // already finished and still — nothing slides, zooms or rushes into place as
+    // the light lifts. That motion-during-the-reveal was the "something shows in
+    // the wrong place / bad for the eyes" at the end of the intro, and it had two
+    // sources, both killed here:
+    //   • The WARP tunnel + handheld SHAKE — ParticleField blows its stars up to
+    //     ~6x and streams them at the lens, and the camera trembles. Snapped to 0.
+    //   • The CAMERA itself flew THROUGH the door to z=-1.8 / fov 100; in ambient
+    //     mode the rig eases it the whole way back to z=8 / fov 60 over ~2s, so
+    //     the entire starfield was visibly zooming back out as the white faded.
+    //     `snapCam` tells the rig (Background.jsx) to jump straight to the resting
+    //     pose on its next frame — under the cover, invisibly.
     fx.current.warp = 0;
     fx.current.shake = 0;
+    fx.current.camZ = 8;
+    fx.current.camFov = 60;
+    fx.current.snapCam = true;
     gsap.to(fx.current, {
       glow: 0.5,
       seam: 0,
@@ -148,13 +156,13 @@ export default function Chamber() {
       gsap.killTweensOf(flashRef.current);
       gsap.to(flashRef.current, {
         opacity: 0,
-        duration: 1.1,
+        duration: 1.0,
         ease: "power2.out",
-        // Hold the cover fully opaque a beat first, so the portfolio is painted
-        // AND the warp/shake above have settled to rest, before the light
-        // dissolves — the beat the timeline used to own. Timed just past the
-        // 0.45s backdrop settle so the reveal is onto a calm, finished scene.
-        delay: 0.55,
+        // Hold the cover fully opaque a beat first, so the portfolio is painted,
+        // the backdrop is snapped to rest, and the hero's first entrance beats
+        // have played, before the light dissolves — the beat the timeline used to
+        // own. The reveal then lands on a calm, essentially finished scene.
+        delay: 0.7,
         overwrite: true,
       });
     }

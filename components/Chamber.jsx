@@ -51,8 +51,6 @@ export default function Chamber() {
     seam: 0, // light leaking through the central crack (0..1.6)
     shake: 0, // handheld camera shake amount (0..1)
     rumble: 0, // pre-open door vibration (0..1)
-    spin: 0, // clockwork rune-ring charge/spin-up (0..1)
-    burst: 0, // expanding energy shockwave pulse (0..1, swept 0→1 per blast)
     camZ: 8,
     camFov: 60,
     doorVisible: true,
@@ -129,8 +127,6 @@ export default function Chamber() {
       glow: 0.5,
       seam: 0,
       shake: 0,
-      spin: 0,
-      burst: 0,
       duration: 1.5,
       ease: "power2.out",
       overwrite: true,
@@ -210,55 +206,47 @@ export default function Chamber() {
       // them — it is already at 1 by the time they run, so they are a no-op —
       // but because they hold the timeline's shape. Every later beat is
       // positioned relative to them.
-      tl = gsap.timeline({ delay: 0.6 });
+      // Timing tuned so the whole intro lands in ~5s: a brief "sensing" beat,
+      // the leaves clearly beginning to part by ~3s, and the visitor through the
+      // threshold by ~4.5s. Long enough to feel cinematic, short enough that
+      // nobody waits on a door. Every duration/position below is paced to that.
+      tl = gsap.timeline({ delay: 0.45 });
 
       // ── PHASE 1 · SENSING — title resolves, the veins draw their first breath
-      tl.to(titleRef.current, { opacity: 1, duration: 1.2, ease: "power2.out" })
-        .to(hintRef.current, { opacity: 0.85, duration: 0.9 }, "<0.3")
-        .to(fx.current, { glow: 1, duration: 1.1, ease: "sine.inOut" }, ">-0.2")
-        // a slow dolly closer — we lean toward the door, drawn in
-        .to(fx.current, { camZ: 6.2, duration: 2.4, ease: "sine.inOut" }, "<")
-        // the clockwork rune-rings wake and begin to turn as the door senses us
-        .to(fx.current, { spin: 0.45, duration: 2.2, ease: "sine.inOut" }, "<")
+      tl.to(titleRef.current, { opacity: 1, duration: 0.9, ease: "power2.out" })
+        .to(hintRef.current, { opacity: 0.85, duration: 0.6 }, "<0.25")
+        .to(fx.current, { glow: 1, duration: 0.8, ease: "sine.inOut" }, ">-0.2")
+        // a brisk dolly closer — we lean toward the door, drawn in
+        .to(fx.current, { camZ: 6.2, duration: 1.3, ease: "sine.inOut" }, "<")
 
         // ── PHASE 2 · UNLATCH — a blade of light splits the seam; the door shudders
         .addLabel("unlatch")
-        .to(fx.current, { rumble: 1, duration: 0.5, ease: "power2.in" }, "unlatch")
-        .to(fx.current, { seam: 1.5, duration: 0.9, ease: "power3.out" }, "unlatch+=0.15")
-        .to(fx.current, { glow: 1.5, duration: 0.9, ease: "power2.out" }, "unlatch+=0.15")
-        // the rings race up to speed as the mechanism engages
-        .to(fx.current, { spin: 1, duration: 0.9, ease: "power2.in" }, "unlatch+=0.15")
+        .to(fx.current, { rumble: 1, duration: 0.4, ease: "power2.in" }, "unlatch")
+        .to(fx.current, { seam: 1.5, duration: 0.65, ease: "power3.out" }, "unlatch+=0.1")
+        .to(fx.current, { glow: 1.5, duration: 0.65, ease: "power2.out" }, "unlatch+=0.1")
         // the mechanical "clunk" — a short shake spike that settles
-        .to(fx.current, { shake: 0.5, duration: 0.12, ease: "power3.in" }, "unlatch+=0.7")
-        .to(fx.current, { shake: 0.12, duration: 0.5, ease: "power2.out" }, ">")
-        // a ring of force punches outward from the lock as it breaks
-        .set(fx.current, { burst: 0 }, "unlatch+=0.68")
-        .to(fx.current, { burst: 1, duration: 1.0, ease: "power2.out" }, "unlatch+=0.7")
+        .to(fx.current, { shake: 0.5, duration: 0.12, ease: "power3.in" }, "unlatch+=0.5")
+        .to(fx.current, { shake: 0.12, duration: 0.4, ease: "power2.out" }, ">")
         // anticipation beat before the leaves give way
-        .to(fx.current, { rumble: 0.4, duration: 0.4 }, ">-0.2")
+        .to(fx.current, { rumble: 0.4, duration: 0.3 }, ">-0.15")
 
         // ── PHASE 3 · OPENING — heavy leaves unfold, light floods, camera pushes through
         .addLabel("open", ">-0.1")
-        .to(fx.current, { glow: 1.9, duration: 1.6 }, "open")
-        .to(fx.current, { seam: 1.0, duration: 1.6, ease: "power1.out" }, "open")
-        .to(fx.current, { rumble: 0, duration: 0.6 }, "open")
-        // the rings whirl to a blur, then dissolve into the flood as the seal breaks
-        .to(fx.current, { spin: 2.2, duration: 1.9, ease: "power3.in" }, "open")
-        // the great shockwave as the two leaves tear apart
-        .set(fx.current, { burst: 0 }, "open+=0.05")
-        .to(fx.current, { burst: 1, duration: 1.3, ease: "power2.out" }, "open+=0.1")
+        .to(fx.current, { glow: 1.9, duration: 1.1 }, "open")
+        .to(fx.current, { seam: 1.0, duration: 1.1, ease: "power1.out" }, "open")
+        .to(fx.current, { rumble: 0, duration: 0.5 }, "open")
         // weighty swing: slow to start, then surrenders (power4 feels like mass)
-        .to(fx.current, { open: 1, duration: 1.9, ease: "power4.inOut" }, "open")
+        .to(fx.current, { open: 1, duration: 1.5, ease: "power4.inOut" }, "open")
         .to(
           fx.current,
-          { camZ: -1.8, camFov: 100, duration: 1.9, ease: "power2.in" },
+          { camZ: -1.8, camFov: 100, duration: 1.5, ease: "power2.in" },
           "open"
         )
         // shake builds as we accelerate through the threshold
-        .to(fx.current, { shake: 0.9, duration: 1.3, ease: "power2.in" }, "open+=0.5")
-        .to(fx.current, { warp: 1, duration: 0.95, ease: "power2.in" }, "open+=0.95")
-        .to(titleRef.current, { opacity: 0, duration: 0.4 }, "open+=0.7")
-        .to(hintRef.current, { opacity: 0, duration: 0.4 }, "open+=0.7")
+        .to(fx.current, { shake: 0.9, duration: 0.9, ease: "power2.in" }, "open+=0.4")
+        .to(fx.current, { warp: 1, duration: 0.8, ease: "power2.in" }, "open+=0.7")
+        .to(titleRef.current, { opacity: 0, duration: 0.35 }, "open+=0.5")
+        .to(hintRef.current, { opacity: 0, duration: 0.35 }, "open+=0.5")
 
         // ── PHASE 4 · WARP → WHITEOUT → REVEAL
         // The white peaks to hide the swap, the portfolio paints in fast BENEATH

@@ -574,7 +574,7 @@ export const site = {
     {
       yr: "2023 — Present",
       role: "Marketing Manager",
-      org: "NES Academy",
+      org: "NES Studio",
       desc: "Grew an educational community — publishing summaries, exam resources, and academic content for thousands of students.",
     },
     {
@@ -594,17 +594,17 @@ export const site = {
   /* ---- Contact + footer links ------------------------------------------- */
   // Shown as a pill in the hero beside the phone, and used by the contact
   // section and footer. FR/AR inherit it — it is language-neutral.
-  email: "ahmedslim007@gmail.com",
-  phone: "+21653625330",
-  phoneDisplay: "+216 53 625 330",
+  email: "contact@ahmedslim.com",
+  phone: "+21694687669",
+  phoneDisplay: "+216 94 687 669",
   // WhatsApp deep-link — wa.me wants the number in international form with NO
-  // "+", spaces or dashes (country code + number). +216 53 625 330 → 21653625330.
-  whatsapp: "https://wa.me/21653625330",
+  // "+", spaces or dashes (country code + number). +216 94 687 669 → 21694687669.
+  whatsapp: "https://wa.me/21694687669",
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/ahmed-s-307897226" },
     { label: "Upwork", href: "https://www.upwork.com/freelancers/~012340f5cbd8f352dc" },
     { label: "Facebook", href: "https://www.facebook.com/ahmed.slim.135496/" },
-    { label: "WhatsApp", href: "https://wa.me/21653625330" },
+    { label: "WhatsApp", href: "https://wa.me/21694687669" },
   ],
 
   /* ---- Contact form delivery (Formspree) --------------------------------
@@ -905,7 +905,7 @@ const timelineFR = [
   {
     yr: "2023 — Présent",
     role: "Responsable Marketing",
-    org: "NES Academy",
+    org: "NES Studio",
     desc: "Développement d'une communauté éducative — publication de résumés, ressources d'examen et contenus académiques pour des milliers d'étudiants.",
   },
   {
@@ -1236,7 +1236,7 @@ const timelineAR = [
   {
     yr: "2023 — الآن",
     role: "مسؤول التسويق",
-    org: "NES Academy",
+    org: "NES Studio",
     desc: "تنمية مجتمع تعليمي — نشر الملخّصات وموارد الامتحانات والمحتوى الأكاديمي لآلاف الطلاب.",
   },
   {

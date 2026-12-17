@@ -51,6 +51,8 @@ export default function Chamber() {
     seam: 0, // light leaking through the central crack (0..1.6)
     shake: 0, // handheld camera shake amount (0..1)
     rumble: 0, // pre-open door vibration (0..1)
+    spin: 0, // clockwork rune-ring charge/spin-up (0..1)
+    burst: 0, // expanding energy shockwave pulse (0..1, swept 0→1 per blast)
     camZ: 8,
     camFov: 60,
     doorVisible: true,
@@ -127,6 +129,8 @@ export default function Chamber() {
       glow: 0.5,
       seam: 0,
       shake: 0,
+      spin: 0,
+      burst: 0,
       duration: 1.5,
       ease: "power2.out",
       overwrite: true,
@@ -214,15 +218,22 @@ export default function Chamber() {
         .to(fx.current, { glow: 1, duration: 1.1, ease: "sine.inOut" }, ">-0.2")
         // a slow dolly closer — we lean toward the door, drawn in
         .to(fx.current, { camZ: 6.2, duration: 2.4, ease: "sine.inOut" }, "<")
+        // the clockwork rune-rings wake and begin to turn as the door senses us
+        .to(fx.current, { spin: 0.45, duration: 2.2, ease: "sine.inOut" }, "<")
 
         // ── PHASE 2 · UNLATCH — a blade of light splits the seam; the door shudders
         .addLabel("unlatch")
         .to(fx.current, { rumble: 1, duration: 0.5, ease: "power2.in" }, "unlatch")
         .to(fx.current, { seam: 1.5, duration: 0.9, ease: "power3.out" }, "unlatch+=0.15")
         .to(fx.current, { glow: 1.5, duration: 0.9, ease: "power2.out" }, "unlatch+=0.15")
+        // the rings race up to speed as the mechanism engages
+        .to(fx.current, { spin: 1, duration: 0.9, ease: "power2.in" }, "unlatch+=0.15")
         // the mechanical "clunk" — a short shake spike that settles
         .to(fx.current, { shake: 0.5, duration: 0.12, ease: "power3.in" }, "unlatch+=0.7")
         .to(fx.current, { shake: 0.12, duration: 0.5, ease: "power2.out" }, ">")
+        // a ring of force punches outward from the lock as it breaks
+        .set(fx.current, { burst: 0 }, "unlatch+=0.68")
+        .to(fx.current, { burst: 1, duration: 1.0, ease: "power2.out" }, "unlatch+=0.7")
         // anticipation beat before the leaves give way
         .to(fx.current, { rumble: 0.4, duration: 0.4 }, ">-0.2")
 
@@ -231,6 +242,11 @@ export default function Chamber() {
         .to(fx.current, { glow: 1.9, duration: 1.6 }, "open")
         .to(fx.current, { seam: 1.0, duration: 1.6, ease: "power1.out" }, "open")
         .to(fx.current, { rumble: 0, duration: 0.6 }, "open")
+        // the rings whirl to a blur, then dissolve into the flood as the seal breaks
+        .to(fx.current, { spin: 2.2, duration: 1.9, ease: "power3.in" }, "open")
+        // the great shockwave as the two leaves tear apart
+        .set(fx.current, { burst: 0 }, "open+=0.05")
+        .to(fx.current, { burst: 1, duration: 1.3, ease: "power2.out" }, "open+=0.1")
         // weighty swing: slow to start, then surrenders (power4 feels like mass)
         .to(fx.current, { open: 1, duration: 1.9, ease: "power4.inOut" }, "open")
         .to(

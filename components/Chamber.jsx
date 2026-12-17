@@ -121,13 +121,21 @@ export default function Chamber() {
     fx.current.doorVisible = false;
     setEntered(true);
     document.body.style.overflow = "";
-    // ease the warp back down
+
+    // Settle the TWO things the camera can still see once the door is gone — the
+    // warp tunnel (ParticleField blows its stars up to 6x and streams them at
+    // the lens) and the handheld shake — quickly, and all the way down, so they
+    // are finished BEFORE the whiteout below lifts. Easing them over a slow 1.5s
+    // (as this did) meant the white dissolved while the stars were still huge and
+    // rushing: for a beat you saw the warp smeared over the hero, which read as a
+    // flicker/ghost at the end of the intro. 0.45s with a snap to exactly 0 means
+    // the backdrop is the calm ambient void by the time anything is revealed.
+    fx.current.warp = 0;
+    fx.current.shake = 0;
     gsap.to(fx.current, {
-      warp: 0,
       glow: 0.5,
       seam: 0,
-      shake: 0,
-      duration: 1.5,
+      duration: 0.5,
       ease: "power2.out",
       overwrite: true,
     });
@@ -140,11 +148,13 @@ export default function Chamber() {
       gsap.killTweensOf(flashRef.current);
       gsap.to(flashRef.current, {
         opacity: 0,
-        duration: 1.0,
+        duration: 1.1,
         ease: "power2.out",
-        // Hold the cover opaque a beat first so the portfolio is fully painted
-        // before the light dissolves — the beat the timeline used to own.
-        delay: 0.4,
+        // Hold the cover fully opaque a beat first, so the portfolio is painted
+        // AND the warp/shake above have settled to rest, before the light
+        // dissolves — the beat the timeline used to own. Timed just past the
+        // 0.45s backdrop settle so the reveal is onto a calm, finished scene.
+        delay: 0.55,
         overwrite: true,
       });
     }

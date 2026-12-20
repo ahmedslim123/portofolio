@@ -152,19 +152,42 @@ export default function Chamber() {
     // timeline no longer survives this function. Whoever called enter() — the
     // timeline, the 9 s safety net, the manual button — the flash always ends
     // up transparent, so the screen can never be left white.
+    // Dissolve the whiteout WITHOUT ever washing the hero through muddy grey.
+    //
+    // The old reveal faded a white pane straight to transparent over the dark
+    // portfolio (--void-2, #070a1e). White over dark at partial opacity is grey,
+    // so for most of the fade the whole page sat under a flat washed-out veil —
+    // the "muddy / washed-out" look at the end of the intro.
+    //
+    // Instead the cover is DIMMED first: opaque white -> the exact page void,
+    // which reads as the blinding doorway light settling into the room, and only
+    // THEN fades out. Because it is already the void colour by the time it turns
+    // transparent, every frame of the fade is void-over-void: the finished scene
+    // simply appears, with no grey wash across it at any point.
     if (flashRef.current) {
       gsap.killTweensOf(flashRef.current);
-      gsap.to(flashRef.current, {
-        opacity: 0,
-        duration: 1.0,
-        ease: "power2.out",
-        // Hold the cover fully opaque a beat first, so the portfolio is painted,
-        // the backdrop is snapped to rest, and the hero's first entrance beats
-        // have played, before the light dissolves — the beat the timeline used to
-        // own. The reveal then lands on a calm, essentially finished scene.
-        delay: 0.7,
-        overwrite: true,
-      });
+      // Read the real page background (--void-2) rather than hard-coding it, so
+      // the dim target can never drift out of step with the design token.
+      const voidColor =
+        getComputedStyle(document.body).backgroundColor ||
+        "rgb(7, 10, 30)"; // ds-allow-hardcode: fallback mirror of --void-2 if the read fails
+      gsap
+        .timeline({
+          // Hold fully opaque a beat first: the portfolio paints, the backdrop
+          // snaps to rest, and the hero's entrance has begun, all under cover.
+          delay: 0.4,
+        })
+        .to(flashRef.current, {
+          backgroundColor: voidColor,
+          duration: 0.45,
+          ease: "power2.inOut",
+          overwrite: true,
+        })
+        .to(flashRef.current, {
+          opacity: 0,
+          duration: 0.8,
+          ease: "power2.out",
+        });
     }
   };
 
@@ -255,22 +278,40 @@ export default function Chamber() {
         .to(fx.current, { rumble: 0, duration: 0.5 }, "open")
         // weighty swing: slow to start, then surrenders (power4 feels like mass)
         .to(fx.current, { open: 1, duration: 1.5, ease: "power4.inOut" }, "open")
+        // Lean INTO the doorway — but STOP SHORT of the door plane. The camera
+        // used to fly all the way through to z=-1.8 / fov 100; the instant it
+        // passed the threshold, the bright light plane (at z=-0.7) fell BEHIND
+        // the lens and the raw inside of the scene was laid bare for ~half a
+        // second — the back of the neon glyph as fat cyan/gold tubes, the box of
+        // particles, a stray god-ray, the ground slab — before the whiteout
+        // (which started far too late) finally covered it. THAT exposed geometry
+        // was the end-of-intro glitch. Now the camera only eases to z=2.0, well
+        // in front of the door, so the bright light plane is ALWAYS between the
+        // lens and the void: the screen can never drop to the dark inside. The
+        // growing light + bloom + the whiteout below do the "stepping through".
         .to(
           fx.current,
-          { camZ: -1.8, camFov: 100, duration: 1.5, ease: "power2.in" },
+          { camZ: 2.0, camFov: 74, duration: 1.5, ease: "power2.inOut" },
           "open"
         )
-        // shake builds as we accelerate through the threshold
-        .to(fx.current, { shake: 0.9, duration: 0.9, ease: "power2.in" }, "open+=0.4")
-        .to(fx.current, { warp: 1, duration: 0.8, ease: "power2.in" }, "open+=0.7")
+        // a gentle swell of shake as the light floods — no longer a hurtling
+        // punch through the frame
+        .to(fx.current, { shake: 0.5, duration: 0.9, ease: "power2.in" }, "open+=0.4")
+        // a soft push of warp toward the glow; it rises together with the
+        // whiteout so the streak lives mostly under the white, and enter()
+        // snaps it to 0 the instant the cover is opaque.
+        .to(fx.current, { warp: 0.45, duration: 0.7, ease: "power2.in" }, "open+=0.85")
         .to(titleRef.current, { opacity: 0, duration: 0.35 }, "open+=0.5")
         .to(hintRef.current, { opacity: 0, duration: 0.35 }, "open+=0.5")
 
-        // ── PHASE 4 · WARP → WHITEOUT → REVEAL
-        // The white peaks to hide the swap, the portfolio paints in fast BENEATH
-        // it, then the white dissolves to reveal the finished, animating scene —
-        // so there's never a blank white gap.
-        .to(flashRef.current, { opacity: 1, duration: 0.3, ease: "power2.in" }, "open+=1.45")
+        // ── PHASE 4 · LIGHT BLOOMS TO WHITE → REVEAL
+        // The whiteout now grows straight out of the doorway light AT ITS PEAK:
+        // it reaches fully opaque exactly as the leaves finish opening and the
+        // light core is brightest, so the frame goes from blinding doorway to
+        // solid white with no seam and no gap — never a dark frame in between.
+        // The portfolio paints in beneath it; enter() then dims the white down
+        // into the room colour and lifts it.
+        .to(flashRef.current, { opacity: 1, duration: 0.55, ease: "power2.in" }, "open+=0.95")
         // enter() kills this timeline, so it must be the last beat. The hold
         // and the dissolve of the whiteout moved inside enter() with it — that
         // way they still happen when the safety net or the manual button is

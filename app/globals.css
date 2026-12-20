@@ -164,6 +164,13 @@
 }
 html {
   scroll-behavior: auto;
+  /* Reserve the scrollbar gutter at all times. During the intro the body is
+     `overflow:hidden` and there is no scrollbar; the instant the visitor enters,
+     the page becomes scrollable and the scrollbar appears -- and without this the
+     whole portfolio jumped left by the scrollbar's width on that first paint, a
+     visible hitch right as the reveal landed. Reserving the gutter up front keeps
+     the reveal, and every later scroll lock, rock-steady. */
+  scrollbar-gutter: stable;
 }
 body {
   font-family: var(--body);
